@@ -1325,3 +1325,225 @@ a = ["zero","uno", "due", "tre", "quattro", "cinque", "sei"]
 
 bubble_sort(a, len)
 print(a)
+# %%
+def merge( L, lx, cx, rx, aux):
+    """
+    L lista che contiene le due sottoliste
+    L[ls:cx] sequenza ordinata
+    L[cx:rx] sequenza ordinata
+    aux: lista di appoggio della stessa dim di L
+    effeto collaterale: L[lx:rx] ordinata
+    """
+    li, ri, k = lx, cx, lx
+
+    while li < cx and ri < rx:
+        if L[li] < L[ri]:
+            aux[k] = L[li]
+            li += 1
+        else:
+            aux[k] = L[ri]
+            ri += 1
+        k += 1
+    if li < cx:
+        aux[k:rx] = L[li:cx]
+    else:
+        aux[k:rx] = L[ri:rx]
+
+    L[lx:rx] = aux[lx:rx]
+
+def fondi(lista, indice_sinistra, indice_centro, indice_destra, lista_appoggio):
+    """
+    Fonde due sottoliste adiacenti e già ordinate in un'unica sequenza ordinata.
+    Questa funzione rappresenta il passo fondamentale dell'algoritmo Merge Sort.
+
+    Parametri:
+        lista (list): La lista principale che contiene le due sottoliste.
+        indice_sinistra (int): L'indice di inizio della prima sottolista (incluso).
+        indice_centro (int): L'indice di fine della prima sottolista (escluso) 
+                             e di inizio della seconda sottolista (incluso).
+        indice_destra (int): L'indice di fine della seconda sottolista (escluso).
+        lista_appoggio (list): Una lista temporanea della stessa dimensione di 'lista',
+                               usata per ordinare gli elementi prima di ricopiarli.
+
+    Nota sul funzionamento ed effetto collaterale:
+        La funzione non restituisce nulla (None), ma modifica direttamente la 'lista' 
+        originale (effetto collaterale/in-place) nell'intervallo [indice_sinistra : indice_destra], 
+        lasciando intatti gli elementi al di fuori di questi indici.
+        Affinché funzioni correttamente, è indispensabile che le due porzioni 
+        lista[indice_sinistra:indice_centro] e lista[indice_centro:indice_destra] 
+        siano già ordinate in precedenza.
+    """
+    
+    # Inizializziamo tre puntatori (indici):
+    # - cursore_sx scorre la prima sottolista (da sinistra a centro)
+    # - cursore_dx scorre la seconda sottolista (da centro a destra)
+    # - cursore_appoggio indica dove inserire il prossimo elemento nella lista di appoggio
+    cursore_sx = indice_sinistra
+    cursore_dx = indice_centro
+    cursore_appoggio = indice_sinistra
+
+    # Confrontiamo gli elementi delle due sottoliste finché una delle due non termina
+    while cursore_sx < indice_centro and cursore_dx < indice_destra:
+        if lista[cursore_sx] < lista[cursore_dx]:
+            lista_appoggio[cursore_appoggio] = lista[cursore_sx]
+            cursore_sx += 1
+        else:
+            lista_appoggio[cursore_appoggio] = lista[cursore_dx]
+            cursore_dx += 1
+        cursore_appoggio += 1
+
+    # Se sono rimasti elementi nella prima sottolista, li copiamo in blocco in fondo
+    if cursore_sx < indice_centro:
+        lista_appoggio[cursore_appoggio:indice_destra] = lista[cursore_sx:indice_centro]
+    # Altrimenti, copiamo in blocco gli elementi rimasti nella seconda sottolista
+    else:
+        lista_appoggio[cursore_appoggio:indice_destra] = lista[cursore_dx:indice_destra]
+
+    # Sovrascriviamo la porzione interessata della lista originale con i dati ora ordinati
+    lista[indice_sinistra:indice_destra] = lista_appoggio[indice_sinistra:indice_destra]
+
+
+def merge_sort(L):
+    w, n = 1, len(L)
+    aux = [None]*n
+    while w < n:
+        for lx in range(0, n, 2*w):
+            cx = min(lx+w, n)
+            rx = min(lx+2*w, n)
+            merge(L,lx,cx,rx,aux)
+        w*= 2
+
+a = [3, 2, 1, 5, 6, 7, 8, 4]
+merge_sort(a)
+print(a)
+
+
+def ordina_merge_sort(lista):
+    larghezza_blocco = 1
+    lunghezza = len(lista)
+    lista_appoggio = [None] * lunghezza
+
+    # Raddoppia la dimensione dei blocchi finché non copre tutta la lista
+    while larghezza_blocco < lunghezza:
+        # Scorre la lista a salti di due blocchi alla volta
+        for indice_sinistra in range(0, lunghezza, 2 * larghezza_blocco):
+            indice_centro = min(indice_sinistra + larghezza_blocco, lunghezza)
+            indice_destra = min(indice_sinistra + 2 * larghezza_blocco, lunghezza)
+            
+            fondi(lista, indice_sinistra, indice_centro, indice_destra, lista_appoggio)
+            
+        larghezza_blocco *= 2
+
+a = [38, 27, 43, 32, 64, 81, 23, 45, 56, 78, 12, 34, 66, 89, 20, 40]
+ordina_merge_sort(a)
+print(a)
+
+
+def merge_sort_ric(L, lx, rx, aux):
+    """
+    ordina ricorsivamente
+    """
+    if rx-lx > 1:
+        cx = (lx + rx)//2
+        merge_sort_ric(L, lx, cx, aux)
+        merge_sort_ric(L, cx, rx, aux)
+        merge(L, lx, cx, rx, aux)
+
+a = [38, 27, 43, 32, 64, 81, 23, 45, 56, 78, 12, 34, 66, 89, 20, 40]
+merge_sort_ric(a, 0, len(a), [None]*len(a))
+print(a)
+
+def merge_sort2(L):
+    def merge_sort_ric(L, lx, rx, aux):
+        """
+        ordina ricorsivamente
+        """
+        if rx-lx > 1:
+            cx = (lx + rx)//2
+            merge_sort_ric(L, lx, cx, aux)
+            merge_sort_ric(L, cx, rx, aux)
+            merge(L, lx, cx, rx, aux)
+    aux = [None]*len(L)
+    merge_sort_ric(L, 0, len(L), aux)
+
+a = [ 14, 25, 9, 30, 28, 11, 2, 67, 8, 16, 53, 41, 44, 1 ]
+merge_sort2(a)
+print(a)
+# %%
+# lezione 23 novembre 24 novembre 27 novembre e 30 novembre
+
+# %%
+
+L0 = [ 2,1,6,7,]
+L1 = [4,2,5,3,6,1]
+
+d0 = {}
+
+for x in L0:
+    d0[x] = None
+
+d1 = { x:None for x in L1}
+
+d0, d1 = (d0, d1) if len(d0) < len(d1) else (d1, d0)
+
+d_int = {}
+for x in d0:
+    if x in d1:
+        d_int[x] = None
+
+L_int = list(d_int.keys() ) # il metodo ritorna le chiavi del dizionario iterabili 
+
+print(L_int)
+
+
+# %%
+# dizionario delle occorrenze di un elemnto in un dizionario
+
+L = [1, 'zero', 1,2,'zero',('a','b','c'),True, 'IV', 2.0,1]
+
+d = {}
+for x in L:
+    if x not in d:
+        d[x]=1
+    else:
+        d[x]+=1
+# print(d)
+
+# metodo get cerca la chiave nel dizionario.. se non la trova torna None ma si puo aggiungere un valore di default come secondo parametro 
+print(d.get(0, 1000))
+
+for x in L:
+    d[x] = d.get(x, 0) + 1
+
+print(d)
+
+# %%
+# controllo delle eccezioni try except
+# l'utilizzo try except permette di gestire le eccezioni che si verificano nel codice
+# quindi possiamo gestire gli errori in maniera diretta
+# specificando il codice da eseguire se si presenta un errore
+try:
+    print(d['vero'])
+except KeyError:
+    print("La chiave 'zero' non esiste nel dizionario")
+
+# %%
+def occorrenze(a):
+    d = {}
+    for x in a:
+        d[x] = d.get(x, 0) + 1
+    return d
+
+L = [ 5,3,1,5,8,4,1,0,3,4,1,8]
+d_occ = occorrenze(L)
+print(d_occ)
+
+M = max(L)
+L_sort = []
+for x in range(M+1):
+    # aggiungere [x]*d_occ(x) a L_sort
+    # for _ in range(d_occ[x]):
+      #  L_sort.append(x)
+    L_sort.extend([x]*d_occ.get(x,0))
+    
+print(L_sort)
